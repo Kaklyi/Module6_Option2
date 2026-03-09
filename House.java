@@ -1,111 +1,110 @@
-
-import java.util.Scanner;
+import java.util.ArrayList;
 
 public class House {
 
-    // variables store the home information
-    private String homeModel;
-    private String homeAddress;
-    private int homeZipCode;
+    // Instance variables for a single house
+    private String modelName;
+    private String streetAddress;
+    private int zipCode;
 
-    // Method 1: Add Home
-    // Saves the home information
+    // Static list to store all houses
+    private static ArrayList<House> inventory = new ArrayList<>();
 
-    public String addHome(String homeModel, String homeAddress, int homeZipCode) {
-
-        // Check for invalid input
-        if (homeModel.isEmpty() || homeAddress.isEmpty() || homeZipCode <= 0) {
-            return "Invalid home information.";
-        }
-
-        this.homeModel = homeModel;
-        this.homeAddress = homeAddress;
-        this.homeZipCode = homeZipCode;
-
-        return "Home added successfully.";
+    // Constructor
+    public House(String modelName, String streetAddress, int zipCode) {
+        this.modelName = modelName;
+        this.streetAddress = streetAddress;
+        this.zipCode = zipCode;
     }
 
-    // Method 2: Remove Home
-    // Removes the home if info matches
-
-    public String removeHome(String homeModel, String homeAddress, int homeZipCode) {
-
-        if (this.homeModel != null &&
-                this.homeModel.equals(homeModel) &&
-                this.homeAddress.equals(homeAddress) &&
-                this.homeZipCode == homeZipCode) {
-
-            this.homeModel = null;
-            this.homeAddress = null;
-            this.homeZipCode = 0;
-
-            return "Home removed successfully.";
+    // Method to add a new house to the inventory
+    public static String addNewHouse(String modelName, String streetAddress, int zipCode) {
+        if (!isValidHouse(modelName, streetAddress, zipCode)) {
+            return "Error: Invalid house details provided.";
         }
 
-        return "Home information does not match.";
+        inventory.add(new House(modelName, streetAddress, zipCode));
+        return "Success: House added to inventory.";
     }
 
-    // Method 3: Display Home Info
+    // Method to update existing house information
+    public static String updateHouse(String oldModel, String oldAddress, int oldZip,
+            String newModel, String newAddress, int newZip) {
+        for (House house : inventory) {
+            if (house.modelName.equals(oldModel) &&
+                    house.streetAddress.equals(oldAddress) &&
+                    house.zipCode == oldZip) {
 
-    public String getFullHomeInfo() {
+                house.modelName = newModel;
+                house.streetAddress = newAddress;
+                house.zipCode = newZip;
+                return "Success: House information updated.";
+            }
+        }
+        return "Error: House not found.";
+    }
 
-        if (homeModel == null) {
-            return "No home on file.";
+    // Method to remove a house from inventory
+    public static String removeHouse(String modelName, String streetAddress, int zipCode) {
+        for (House house : inventory) {
+            if (house.modelName.equals(modelName) &&
+                    house.streetAddress.equals(streetAddress) &&
+                    house.zipCode == zipCode) {
+
+                inventory.remove(house);
+                return "Success: House removed from inventory.";
+            }
+        }
+        return "Error: House not found.";
+    }
+
+    // Method to display all houses
+    public static void showAllHouses() {
+        if (inventory.isEmpty()) {
+            System.out.println("Inventory is empty.");
+            return;
         }
 
-        return "Model: " + homeModel +
-                "\nAddress: " + homeAddress +
-                "\nZIP Code: " + homeZipCode;
+        System.out.println("\nCURRENT HOUSE INVENTORY");
+        System.out.println();
+        for (House house : inventory) {
+            System.out.println("Model: " + house.modelName);
+            System.out.println("Address: " + house.streetAddress);
+            System.out.println("ZIP Code: " + house.zipCode);
+            System.out.println("---------------------------------");
+        }
     }
 
-    // MAIN METHOD (User Interaction)
+    // Helper method to validate house details
+    private static boolean isValidHouse(String modelName, String streetAddress, int zipCode) {
+        return modelName != null && !modelName.isEmpty() &&
+                streetAddress != null && !streetAddress.isEmpty() &&
+                zipCode > 0;
+    }
 
+    // main method to demonstrate functionality
     public static void main(String[] args) {
 
-        Scanner input = new Scanner(System.in);
-        House myHome = new House();
+        // Add some sample houses
+        System.out.println(addNewHouse("Modern Villa", "123 West Kings Hwy", 78212));
+        System.out.println(addNewHouse("Colonial Home", "321 East Queen Ave", 78121));
 
-        // Ask the user to enter home information
-        System.out.println("Enter the home model:");
-        String model = input.nextLine();
+        // Display all houses
+        showAllHouses();
 
-        System.out.println("Enter the home address:");
-        String address = input.nextLine();
+        // Update a house
+        System.out.println("\nUpdating Modern Villa.....");
+        System.out.println(updateHouse("Modern Villa", "123 West Kings Hwy", 78212,
+                "Modern Deluxe Villa", "123 West Kings Hwy", 78212));
 
-        System.out.println("Enter the ZIP code:");
-        int zip = input.nextInt();
-        input.nextLine(); // clears the buffer
+        // Display after update
+        showAllHouses();
 
-        // Call the addHome method
-        System.out.println("\n" + myHome.addHome(model, address, zip));
+        // Remove a house
+        System.out.println("\nRemoving Colonial Home.....");
+        System.out.println(removeHouse("Colonial Home", "321 East Queen Ave", 78121));
 
-        // Show stored information
-        System.out.println("\n--- Stored Home Information ---");
-        System.out.println(myHome.getFullHomeInfo());
-
-        // Ask if the user wants to remove the home
-        System.out.println("\nDo you want to remove this home? (yes/no)");
-        String answer = input.nextLine();
-
-        if (answer.equalsIgnoreCase("yes")) {
-
-            // Ask them to re-enter info to confirm removal
-            System.out.println("Re-enter the model to confirm:");
-            String rModel = input.nextLine();
-
-            System.out.println("Re-enter the address to confirm:");
-            String rAddress = input.nextLine();
-
-            System.out.println("Re-enter the ZIP to confirm:");
-            int rZip = input.nextInt();
-
-            System.out.println("\n" + myHome.removeHome(rModel, rAddress, rZip));
-        }
-
-        // Show final result
-        System.out.println("\n--- Final Home Information ---");
-        System.out.println(myHome.getFullHomeInfo());
-
-        input.close();
+        // Display final inventory
+        showAllHouses();
     }
 }
