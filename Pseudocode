@@ -1,50 +1,101 @@
 START
 
-// Create a House object to store information
-CREATE House object called myHome
-----------------------------------------
-GET USER INPUT
-DISPLAY "Enter the home model:"
-INPUT model
+// Initialize empty list to store all houses
+SET inventory = empty list
 
-DISPLAY "Enter the home address:"
-INPUT address
+// METHOD: Add New House
+METHOD AddNewHouse(modelName, streetAddress, zipCode)
 
-DISPLAY "Enter the ZIP code:"
-INPUT zip
-----------------------------
-ADD HOME
-SET result = myHome.addHome(model, address, zip)
-DISPLAY result
------------------------------------------
-SHOW HOME INFORMATION
-DISPLAY "Stored Home Information:"
-SET info = myHome.getFullHomeInfo()
-DISPLAY info
-------------------------------
-ASK IF USER WANTS TO REMOVE HOME
-DISPLAY "Do you want to remove this home? (yes/no)"
-INPUT answer
-REMOVE HOME IF USER SAYS YES
-IF answer = "yes" THEN
+    // Validate input
+    IF modelName is empty OR streetAddress is empty OR zipCode <= 0
+        DISPLAY "Error: Invalid house details provided."
+    ELSE
+        CREATE new House object with modelName, streetAddress, zipCode
+        ADD new House to inventory
+        DISPLAY "Success: House added to inventory."
+    END IF
 
-    DISPLAY "Re-enter the model:"
-    INPUT rModel
+END METHOD
 
-    DISPLAY "Re-enter the address:"
-    INPUT rAddress
+// METHOD: Update House
+METHOD UpdateHouse(oldModel, oldAddress, oldZip, newModel, newAddress, newZip)
 
-    DISPLAY "Re-enter the ZIP:"
-    INPUT rZip
+    SET found = false
 
-    SET removeResult = myHome.removeHome(rModel, rAddress, rZip)
-    DISPLAY removeResult
+    FOR each house IN inventory
+        IF house.modelName = oldModel AND
+           house.streetAddress = oldAddress AND
+           house.zipCode = oldZip
 
-END IF
-----------------------------
-SHOW FINAL INFORMATION
-DISPLAY "Final Home Information:"
-SET finalInfo = myHome.getFullHomeInfo()
-DISPLAY finalInfo
-END PROGRAM
-STOP
+            // Update house information
+            house.modelName = newModel
+            house.streetAddress = newAddress
+            house.zipCode = newZip
+            DISPLAY "Success: House information updated."
+            SET found = true
+            EXIT LOOP
+        END IF
+    END FOR
+
+    IF found = false
+        DISPLAY "Error: House not found."
+    END IF
+
+END METHOD
+
+// METHOD: Remove House
+METHOD RemoveHouse(modelName, streetAddress, zipCode)
+
+    SET found = false
+
+    FOR each house IN inventory
+        IF house.modelName = modelName AND
+           house.streetAddress = streetAddress AND
+           house.zipCode = zipCode
+
+            REMOVE house from inventory
+            DISPLAY "Success: House removed from inventory."
+            SET found = true
+            EXIT LOOP
+        END IF
+    END FOR
+
+    IF found = false
+        DISPLAY "Error: House not found."
+    END IF
+
+END METHOD
+
+// METHOD: Show All Houses
+METHOD ShowAllHouses()
+
+    IF inventory is empty
+        DISPLAY "Inventory is empty."
+    ELSE
+        DISPLAY "current house inventory"
+        FOR each house IN inventory
+            DISPLAY "Model: " + house.modelName
+            DISPLAY "Address: " + house.streetAddress
+            DISPLAY "ZIP Code: " + house.zipCode
+            DISPLAY "---------------------------------"
+        END FOR
+    END IF
+
+END METHOD
+
+// MAIN PROGRAM
+CALL AddNewHouse("Modern Villa", "123 West Kings Hwy", 78212)
+CALL AddNewHouse("Colonial Home", "321 East Queen Ave", 78121)
+
+CALL ShowAllHouses()
+
+CALL UpdateHouse("Modern Villa", "123 West Kings Hwy", 78212,
+                 "Modern Deluxe Villa", "123 West Kings Hwy", 78212)
+
+CALL ShowAllHouses()
+
+CALL RemoveHouse("Colonial Home", "321 East Queen Ave", 78121)
+
+CALL ShowAllHouses()
+
+END
